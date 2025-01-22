@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { deposit, payLoan, requestLoan, withdraw } from "./accountSlice";
+import "./AccountOperations.css"; // Import CSS file
+
+function AccountOperations() {
+  const [depositAmount, setDepositAmount] = useState("");
+  const [withdrawalAmount, setWithdrawalAmount] = useState("");
+  const [loanAmount, setLoanAmount] = useState("");
+  const [loanPurpose, setLoanPurpose] = useState("");
+  const [currency, setCurrency] = useState("USD");
+
+  const dispatch = useDispatch();
+  const {
+    loan: currentLoan,
+    loanPurpose: currentLoanPurpose,
+    balance,
+    isLoading,
+  } = useSelector((store) => store.account);
+
+  function handleDeposit() {
+    if (!depositAmount) return;
+
+    dispatch(deposit(depositAmount, currency));
+    setDepositAmount("");
+    setCurrency("USD");
+  }
+
+  function handleWithdrawal() {
+    if (!withdrawalAmount) return;
+    dispatch(withdraw(withdrawalAmount));
+    setWithdrawalAmount("");
+  }
+
+  function handleRequestLoan() {
+    if (!loanAmount || !loanPurpose) return;
+    dispatch(requestLoan(loanAmount, loanPurpose));
+    setLoanAmount("");
+    setLoanPurpose("");
+  }
+
+  function handlePayLoan() {
+    dispatch(payLoan());
+  }
+
+  return (
+    <div className="account-container">
+      <div className="account-operations">
+        <h2>Your Account Operations</h2>
+        <div className="operation-group">
+          <label>Deposit</label>
+          <input
+            type="number"
+            value={depositAmount}
+            onChange={(e) => setDepositAmount(+e.target.value)}
+            placeholder="Amount to deposit"
+          />
+          <select
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+          >
+            <option value="USD">US Dollar</option>
+            <option value="EUR">Euro</option>
+            <option value="GBP">British Pound</option>
+          </select>
+          <button
+            onClick={handleDeposit}
+            disabled={isLoading}
+            className="action-button"
+          >
+            {isLoading ? "Converting..." : `Deposit ${depositAmount}`}
+          </button>
+        </div>
+
+        <div className="operation-group">
+          <label>Withdraw</label>
+          <input
+            type="number"
+            value={withdrawalAmount}
+            onChange={(e) => setWithdrawalAmount(+e.target.value)}
+            placeholder="Amount to withdraw"
+          />
+          <button onClick={handleWithdrawal} className="action-button">
+            Withdraw {withdrawalAmount}
+          </button>
+        </div>
+
+        <div className="operation-group">
+          <label>Request Loan</label>
+          <input
+            type="number"
+            value={loanAmount}
+            onChange={(e) => setLoanAmount(+e.target.value)}
+            placeholder="Loan amount"
+          />
+          <input
+            value={loanPurpose}
+            onChange={(e) => setLoanPurpose(e.target.value)}
+            placeholder="Loan purpose"
+          />
+          <button onClick={handleRequestLoan} className="action-button">
+            Request Loan
+          </button>
+        </div>
+
+        {currentLoan > 0 && (
+          <div className="loan-info">
+            <span>
+              Pay back ${currentLoan} ({currentLoanPurpose})
+            </span>
+            <button onClick={handlePayLoan} className="action-button">
+              Pay Loan
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default AccountOperations;
